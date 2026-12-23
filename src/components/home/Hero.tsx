@@ -1,7 +1,9 @@
 import Image from "next/image";
 import type { ComponentProps } from "react";
 import { intro, sides, site } from "@/data/site";
-import Light from "../ui/Light";
+import type Light from "../ui/Light";
+import ResumeMenu from "../ui/ResumeMenu";
+import HeroSky from "./HeroSky";
 
 const ring: ComponentProps<typeof Light> = {
   wide: { at: [0.5, 0.565], radius: 0.345 },
@@ -16,7 +18,7 @@ export default function Hero() {
   return (
     <section className="hero on-dark" data-dark aria-labelledby="name">
       <div className="hero-pin">
-        <Light {...ring} />
+        <HeroSky {...ring} dawn={1} />
         <div className="hero-photo">
           <Image src="/images/karthik.webp" alt="Portrait of Karthik Chakala" width={1024} height={1024} sizes="(max-width: 899px) 120vw, 90vh" preload />
         </div>
@@ -25,7 +27,7 @@ export default function Hero() {
           <p className="hero-title">{intro}</p>
           <div className="hero-actions">
             <a className="btn light" href="#work">See my work</a>
-            <a className="btn quiet" href="#resume">Résumé</a>
+            <ResumeMenu className="btn quiet" up />
           </div>
         </div>
         <div className="hero-sides">

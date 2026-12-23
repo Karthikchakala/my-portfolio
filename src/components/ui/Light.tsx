@@ -19,13 +19,27 @@ float sweepAt(float a){
 vec2 centre(){return vec2(size.x/size.y*at.x,at.y)+lean*.012;}
 `;
 
-const FULL = "attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
+export const FULL = "attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
 
 const HAZE = `${SHARED}
-varying vec2 uv;
+varying vec2 uv; uniform float dawn; uniform float soft;
 vec3 ember(float v){
   vec3 c=mix(vec3(0.),vec3(.19,.09,.05),smoothstep(0.,.35,v));
   return mix(c,vec3(.70,.41,.27),smoothstep(.25,.95,v));
+}
+/** Mostly dark: two golden folds from the upper left, embers behind them, violet at the right edge. */
+vec3 daybreak(float g){
+  vec2 u=uv;
+  float drop=1.-u.y;
+  float f=u.x-(.43-.46*drop-.30*drop*drop+.014*sin(u.y*5.+t*.32)+.010*sin(t*.21));
+  float fold=(f>0.?exp(-f*19.):exp(f*8.5))*smoothstep(.30,.95,u.y);
+  float thread=exp(-f*f*mix(2600.,500.,soft))*mix(1.,.45,soft)*smoothstep(.34,.80,u.y);
+  float h=u.y-(.33+.34*u.x+.03*sin(u.x*5.-t*.27));
+  float low=(h>0.?exp(-h*17.):exp(h*6.5))*smoothstep(.62,.05,u.x);
+  vec2 o=(u-vec2(.10,1.02))/vec2(.42,.55);
+  vec2 v=(u-vec2(1.05,1.0))/vec2(.24,.46);
+  vec3 c=vec3(.25,.085,.022)*exp(-dot(o,o))+vec3(.52,.25,.085)*fold+vec3(.30,.19,.09)*thread+vec3(.21,.13,.085)*low+vec3(.44,.36,.55)*exp(-dot(v,v));
+  return c*mix(.08,1.,smoothstep(-.14,.05,g));
 }
 void main(){
   float w=size.x/size.y; vec2 q=vec2(uv.x*w,uv.y);
@@ -43,7 +57,9 @@ void main(){
     folds+=(f>0.?exp(-f*46.):exp(f*5.5))*(.47-.05*k)*pulse;
   }
   v+=side*min(folds,.72);
-  gl_FragColor=vec4(ember(v*smoothstep(0.,.30,q.y)),1.);
+  vec3 c=ember(v*smoothstep(0.,.30,q.y));
+  if(dawn>0.)c+=dawn*daybreak(g)*smoothstep(.04,.46,q.y);
+  gl_FragColor=vec4(c,1.);
 }`;
 
 const ENLARGE = `
@@ -62,7 +78,7 @@ void main(){
 }`;
 
 const LINE = `${SHARED}
-varying float a; varying float off; uniform float density;
+varying float a; varying float off; uniform float density; uniform float soft;
 void main(){
   float px=abs(off)*size.y/density;
   float light=sweepAt(a);
@@ -71,6 +87,13 @@ void main(){
   float glow=exp(-px*.34)*.55*(1.-smoothstep(.55,1.,abs(off)/.034));
   vec3 c=mix(vec3(.93,.56,.36),vec3(1.,.95,.90),smoothstep(.25,.85,light))*core*min(1.,light*1.5+.1*step(.02,light));
   c+=vec3(.86,.47,.28)*glow*light+vec3(1.,.88,.78)*(core+glow)*glint*.6;
+  // Out of focus, the line spreads into a wide, faint band of the same colour.
+  if(soft>0.){
+    float r=1.4+soft*size.y/density*.0085;
+    vec3 wide=mix(vec3(.93,.56,.36),vec3(1.,.90,.80),light*.6)*exp(-px*px/(2.*r*r))*min(1.,light*1.5)*mix(1.,.34,soft);
+    wide*=1.-smoothstep(.6,1.,abs(off)/.034);
+    c=mix(c,wide,smoothstep(0.,.35,soft));
+  }
   gl_FragColor=vec4(c*smoothstep(0.,.26,gl_FragCoord.y/size.y),1.);
 }`;
 
@@ -78,7 +101,7 @@ const STEPS = 400;
 /** The haze is drawn at this share of the page's own resolution. */
 const HAZE_SCALE = 0.4;
 
-function compile(gl: WebGLRenderingContext, vertex: string, fragment: string) {
+export function compile(gl: WebGLRenderingContext, vertex: string, fragment: string) {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const shader = gl.createShader(type);
@@ -98,8 +121,8 @@ interface Ring {
   radius: number;
 }
 
-/** Pass constants: a new object restarts the drawing. */
-export default function Light({ wide, narrow }: { wide: Ring; narrow: Ring }) {
+/** Pass constants: a new object restarts the drawing. `dawn` adds an orange sky, from 0 to 1. A `data-soft` of 0 to 1 on the parent puts it out of focus. */
+export default function Light({ wide, narrow, dawn = 0 }: { wide: Ring; narrow: Ring; dawn?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const moving = useMoving();
 
@@ -120,6 +143,7 @@ export default function Light({ wide, narrow }: { wide: Ring; narrow: Ring }) {
       }
     };
     const clocks = programs.map((p) => gl.getUniformLocation(p, "t"));
+    const focus = programs.map((p) => gl.getUniformLocation(p, "soft"));
     const leans = programs.map((p) => gl.getUniformLocation(p, "lean"));
 
     const fill = (points: Float32Array) => {
@@ -153,6 +177,7 @@ export default function Light({ wide, narrow }: { wide: Ring; narrow: Ring }) {
       const pass = (index: number, points: WebGLBuffer | null) => {
         gl.useProgram(programs[index]!);
         gl.uniform1f(clocks[index]!, clock);
+        gl.uniform1f(focus[index]!, Number(canvas.parentElement?.dataset.soft ?? 0));
         gl.uniform2f(leans[index]!, now[0]!, now[1]!);
         gl.bindBuffer(gl.ARRAY_BUFFER, points);
         gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -209,6 +234,7 @@ export default function Light({ wide, narrow }: { wide: Ring; narrow: Ring }) {
       each("size", (u) => gl.uniform2f(u, canvas.width, canvas.height));
       each("at", (u) => gl.uniform2f(u, x, y));
       each("radius", (u) => gl.uniform1f(u, aspect < 0.9 ? radius * aspect : radius));
+      each("dawn", (u) => gl.uniform1f(u, dawn));
       each("density", (u) => gl.uniform1f(u, density));
       draw();
     };
@@ -230,7 +256,7 @@ export default function Light({ wide, narrow }: { wide: Ring; narrow: Ring }) {
       seen.disconnect();
       window.removeEventListener("pointermove", point);
     };
-  }, [moving, wide, narrow]);
+  }, [moving, wide, narrow, dawn]);
 
   return <canvas ref={ref} className="glow" aria-hidden />;
 }

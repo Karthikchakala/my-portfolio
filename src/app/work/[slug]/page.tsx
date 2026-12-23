@@ -1,6 +1,7 @@
 import Rise from "@/components/ui/Rise";
 import type { Metadata } from "next";
 import Film from "@/components/ui/Film";
+import MotionToggle from "@/components/ui/MotionToggle";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FigureView from "@/components/case/FigureView";
@@ -57,7 +58,7 @@ export default async function CaseStudy({ params }: Props) {
           <a className="btn light" href={p.repo} target="_blank" rel="noreferrer">View code</a>
           {p.live && <a className="link" href={p.live} target="_blank" rel="noreferrer">Open the live site</a>}
         </div>
-        {p.film && <div className="case-film"><Film film={p.film} sizes="(max-width: 1100px) 94vw, 1040px" controls eager /></div>}
+        {p.film && <div className="case-film"><Film film={p.film} sizes="(max-width: 1100px) 94vw, 1040px" controls eager /><MotionToggle /></div>}
       </header>
 
       <dl className="case-facts">

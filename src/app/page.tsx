@@ -3,10 +3,10 @@ import Contact from "@/components/home/Contact";
 import Domains from "@/components/home/Domains";
 import Github from "@/components/home/Github";
 import Hero from "@/components/home/Hero";
-import Resumes from "@/components/home/Resumes";
 import Showcase from "@/components/home/Showcase";
 import StackMap from "@/components/home/StackMap";
 import Work from "@/components/home/Work";
+import Sky from "@/components/ui/Sky";
 import { site } from "@/data/site";
 
 const person = {
@@ -26,13 +26,15 @@ export default function Home() {
     <main id="main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
       <Hero />
-      <Showcase />
-      <Work />
+      <div className="flow">
+        <Sky />
+        <Showcase />
+        <Work />
+      </div>
       <Domains />
       <StackMap />
       <About />
       <Github />
-      <Resumes />
       <Contact />
     </main>
   );

@@ -25,7 +25,7 @@ function restore(): Turn[] {
   }
 }
 
-export default function Assistant({ onClose }: { onClose: () => void }) {
+export default function Assistant({ panel, onClose }: { panel: (el: HTMLElement | null) => void; onClose: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const timer = useRef<number>(undefined);
@@ -82,7 +82,7 @@ export default function Assistant({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <section className="chat" role="dialog" aria-label="Site assistant" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}>
+    <section ref={panel} className="chat" role="dialog" aria-label="Site assistant" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}>
       <div className="chat-top">
         <Mark />
         <div>

@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { site } from "@/data/site";
 import { openAssistant } from "@/lib/events";
 import Mark from "./ui/Mark";
+import ResumeMenu from "./ui/ResumeMenu";
 
 const links = [
   { id: "work", label: "Work" },
@@ -13,13 +14,14 @@ const links = [
   { id: "about", label: "About" },
   { id: "github", label: "GitHub" },
   { id: "contact", label: "Contact" },
-  { id: "resume", label: "Résumé" },
 ];
 
 export default function Header() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState("");
+  const [hidden, setHidden] = useState(false);
+  const [top, setTop] = useState(true);
   const [dark, setDark] = useState(path === "/" || path.startsWith("/work"));
   const menuBtn = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -52,6 +54,31 @@ export default function Header() {
     return () => observer.disconnect();
   }, [path]);
 
+  // Away while reading down, back on the way up, at the top, or when the pointer reaches the top edge.
+  useEffect(() => {
+    let last = window.scrollY;
+    let near = false;
+    const mouse = window.matchMedia("(hover: hover)").matches;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setTop(y < 40);
+      if (Math.abs(y - last) < 8) return;
+      setHidden(y > last && y > 160 && !near);
+      last = y;
+    };
+    const onMove = (e: MouseEvent) => {
+      near = mouse && e.clientY < 76;
+      if (near) setHidden(false);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("mousemove", onMove);
+    };
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -79,7 +106,7 @@ export default function Header() {
     const ul = list.current;
     if (!ul) return;
     const place = () => {
-      const a = lit && lit !== "resume" && ul.querySelector<HTMLElement>(`[data-id="${lit}"]`);
+      const a = lit && ul.querySelector<HTMLElement>(`[data-id="${lit}"]`);
       setPill(a && a.offsetWidth ? { x: a.offsetLeft, w: a.offsetWidth } : null);
     };
     place();
@@ -89,7 +116,7 @@ export default function Header() {
   }, [lit]);
 
   return (
-    <header className="site-head" data-over={dark || open || undefined} data-clear={(path === "/" && section === "" && !open) || undefined}>
+    <header className="site-head" data-hidden={hidden || undefined} data-over={dark || open || undefined} data-clear={(path === "/" && top && !open) || undefined}>
       <div className="bar">
         <Link href="/" className="brand" onClick={() => setOpen(false)}>
           <Mark />
@@ -110,6 +137,9 @@ export default function Header() {
                 </Link>
               </li>
             ))}
+            <li className="nav-resume" style={{ "--i": links.length } as CSSProperties} onPointerEnter={() => setHovered("")}>
+              <ResumeMenu onPick={() => setOpen(false)} />
+            </li>
             <li className="nav-pill" aria-hidden data-on={pill ? true : undefined} style={pill ? { width: pill.w, transform: `translateX(${pill.x}px)` } : undefined} />
           </ul>
           <div className="menu-extra">

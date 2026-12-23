@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** An aluminium laptop: black bezel, notch, hinge and a deck with a thumb groove. */
+/** A MacBook seen from the front: the project fills the display, with the camera in a notch, above an aluminium deck. */
 export default function Laptop({ children }: { children: ReactNode }) {
   return (
     <div className="laptop">

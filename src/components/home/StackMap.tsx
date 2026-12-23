@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { projects } from "@/data/projects";
 import { alsoUsed, projectsUsing, stackGroups, techLabel } from "@/data/stack";
 import { useMoving } from "@/lib/motion";
@@ -19,10 +20,61 @@ const GLYPHS: Record<string, string> = {
   "Cloud and tooling": "M10 25a6 6 0 0 1-.8-11.95A8 8 0 0 1 24.6 14 5.6 5.6 0 0 1 23.5 25Z",
 };
 
+/** The size of the scene pictures, and where they are held when cropped (as in home.css). */
+const SCENE = { width: 2000, height: 1180, hold: 0.62 };
+
+type Sky = "day" | "dusk" | "night";
+
 export default function StackMap() {
+  const [sky, setSky] = useState<Sky>("night");
   const [pick, setPick] = useState<Pick>({ kind: "tech", id: "postgresql" });
   const panel = useRef<HTMLDivElement>(null);
   const moving = useMoving();
+
+  /** Day while the panel is out of sight; dusk once it reaches the middle of the screen. */
+  useEffect(() => {
+    if (!moving || !panel.current) return;
+    const away = new IntersectionObserver(([e]) => { if (!e?.isIntersecting) setSky("day"); });
+    const middle = new IntersectionObserver(([e]) => { if (e?.isIntersecting) setSky((s) => (s === "day" ? "dusk" : s)); }, { rootMargin: "-42% 0px -42% 0px" });
+    away.observe(panel.current);
+    middle.observe(panel.current);
+    return () => {
+      away.disconnect();
+      middle.disconnect();
+      setSky("night");
+    };
+  }, [moving]);
+
+  /** Lines up each pane's blurred picture with the scene behind it. */
+  useEffect(() => {
+    const box = panel.current;
+    const scene = box?.querySelector<HTMLElement>(".stack-scene");
+    if (!box || !scene) return;
+    const place = () => {
+      const w = scene.offsetWidth;
+      const h = scene.offsetHeight;
+      const wide = Math.max(w, (h * SCENE.width) / SCENE.height);
+      const tall = (wide * SCENE.height) / SCENE.width;
+      const left = scene.offsetLeft + (w - wide) * SCENE.hold;
+      const top = scene.offsetTop + (h - tall) / 2;
+      box.querySelectorAll<HTMLElement>(".glass").forEach((pane) => {
+        const group = pane.offsetParent as HTMLElement;
+        pane.style.setProperty("--fw", `${wide}px`);
+        pane.style.setProperty("--fx", `${left - group.offsetLeft - pane.offsetLeft}px`);
+        pane.style.setProperty("--fy", `${top - group.offsetTop - pane.offsetTop}px`);
+      });
+    };
+    const resize = new ResizeObserver(place);
+    resize.observe(box);
+    return () => resize.disconnect();
+  }, []);
+
+  const replay = () => {
+    setSky("day");
+    // Two frames, so the daylight is on screen before it starts to fade.
+    requestAnimationFrame(() => requestAnimationFrame(() => setSky("dusk")));
+  };
+
   const project = pick.kind === "project" ? projects.find((p) => p.slug === pick.id) : undefined;
   const users = pick.kind === "tech" ? projectsUsing(pick.id) : [];
   const techOn = (id: string) => (project ? project.stack.includes(id) : pick.id === id);
@@ -40,8 +92,11 @@ export default function StackMap() {
 
   return (
     <section id="stack" className="band stack" aria-labelledby="stack-h">
-      <div className="stack-panel on-dark" ref={panel} onPointerMove={follow}>
-        <div className="stack-light" aria-hidden><i /><i /></div>
+      <div className="stack-panel on-dark" ref={panel} data-sky={sky} onPointerMove={follow}>
+        <div className="stack-scene" aria-hidden>
+          <Image src="/images/skills/day.webp" alt="" width={SCENE.width} height={SCENE.height} sizes="(max-width: 999px) 1400px, 100vw" />
+          <Image src="/images/skills/night.webp" alt="" width={SCENE.width} height={SCENE.height} sizes="(max-width: 999px) 1400px, 100vw" onTransitionEnd={() => setSky((s) => (s === "dusk" ? "night" : s))} />
+        </div>
 
         <div className="stack-side">
           <h2 id="stack-h"><Rise>Skills</Rise></h2>
@@ -83,6 +138,9 @@ export default function StackMap() {
             </div>
           ))}
         </div>
+        <button type="button" className="stack-replay" data-on={(moving && sky === "night") || undefined} aria-label="Play the change from day to night again" onClick={replay}>
+          <svg viewBox="0 0 24 24" aria-hidden><path d="M19 12a7 7 0 1 1-2.2-5.1M17.500 3.200v4.200h-4.200" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
       </div>
 
       <p className="stack-also small">

@@ -43,7 +43,7 @@ Without the email variables the form says it is unavailable and offers the visit
 | Timeline order | `lastCommit` on each project in `src/data/projects.ts`, taken from its GitHub repository |
 | Certificate images | `public/images/certificates/`, listed in `src/data/site.ts` |
 | Site symbol | `src/components/ui/Mark.tsx`, with matching `icon.svg`, `apple-icon.png` and `favicon.ico` in `src/app/` |
-| Résumé PDFs | Replace the files in `public/`, keeping the names. Refresh the previews in `public/images/` too |
+| Résumé PDFs | Replace the files in `public/`, keeping the names |
 
 Every claim should point to something in a public repository. Give each project at least one entry under `limits`.
 
