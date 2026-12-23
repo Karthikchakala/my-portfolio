@@ -1,59 +1,51 @@
-# Karthik Chakala | Software Engineer Portfolio
+# Karthik Chakala, portfolio
 
-A premium, cinematic developer portfolio architected for high performance and visual excellence. Inspired by modern engineering interfaces like Vercel, Linear, and Apple.
+Source of [karthik-chakala.vercel.app](https://karthik-chakala.vercel.app): eight case studies, two résumés and a contact form.
 
-## 🚀 Overview
+The design alternates black and white chapters, set in Onest, with one warm light as the main colour. Section headings fill with a muted blue, rose and amber as they are scrolled, and their letters turn up into place one after another (`src/components/ui/Rise.tsx`). The ring of light on the opening screen is a small WebGL drawing (`src/components/ui/Light.tsx`). The rest of the movement comes from the projects: recordings and screens of the real applications, and architecture diagrams with requests travelling along them. Looping motion can be paused, and it is off for visitors who ask for reduced motion.
 
-This portfolio serves as a technical showcase of my engineering philosophy and capabilities. Built with **Next.js 16 (App Router)** and **React 19**, it focuses on clean code, modular architecture, and immersive user experiences.
+The Deskline film shows the real interface replaying answers recorded in that project's evaluation run, with shortened delays.
 
-### Key Features
-- **Cinematic UI**: Custom glassmorphism design system with ambient lighting and spotlight effects.
-- **Floating Dock Navigation**: A responsive, centered dock system with animated active tab pills and scroll-adaptive behavior.
-- **Engineering Case Studies**: Deep-dives into project architecture, technical challenges, and outcomes.
-- **Dynamic Mastery Grid**: Filterable technical arsenal featuring official brand iconography and stagger animations.
-- **SEO & Performance**: 
-  - Dynamic OG image generation using `@vercel/og`.
-  - Optimized font loading with `next/font`.
-  - Smooth inertia scrolling via `Lenis`.
-- **Contact Integration**: Standalone glass card contact form with server-side mail orchestration.
+The assistant in the bottom-right corner (also Ctrl+K or `/`) looks up its answers in this site's own data (`src/lib/ask.ts`). It is not a language model: it needs no API key, sends nothing to a server, and says so when something is not on the site.
 
-## 🛠 Tech Stack
+## Run it
 
-- **Framework**: [Next.js 16](https://nextjs.org/) (App Router)
-- **Styling**: [Tailwind CSS 4](https://tailwindcss.com/)
-- **Animations**: [Framer Motion](https://www.framer.com/motion/)
-- **Icons**: [Lucide React](https://lucide.dev/) & [React Icons](https://react-icons.github.io/react-icons/)
-- **Smooth Scroll**: [Lenis](https://lenis.darkroom.engineering/)
+Needs Node.js 20.9 or later.
 
-## 📦 Getting Started
-
-### Prerequisites
-- Node.js 18.17 or later
-
-### Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Karthikchakala/my-portfolio.git
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Create a `.env.local` file with your credentials:
-   ```env
-   EMAIL_USER=your-email@gmail.com
-   EMAIL_PASS=your-app-password
-   ```
-4. Run the development server:
-   ```bash
-   npm run dev
-   ```
-
-### Build for Production
 ```bash
-npm run build
-npm run start
+npm install
+npm run dev
 ```
 
-## ⚖️ License
-MIT License. Feel free to use this as inspiration for your own portfolio!
+`npm run build` type-checks and builds. `npm run lint` runs ESLint.
+
+## Environment variables
+
+Put these in `.env.local` in the project root (not in `src/`), and in the Vercel project settings.
+
+| Name | Needed | What it does |
+| --- | --- | --- |
+| `EMAIL_USER` | For the contact form | Gmail address that sends and receives the messages |
+| `EMAIL_PASS` | For the contact form | Gmail app password, not the account password |
+| `SMTP_URL` | No | Sends through another mail provider instead of Gmail. `EMAIL_USER` is still the recipient |
+| `GITHUB_TOKEN` | No | Raises the GitHub API rate limit |
+
+Without the email variables the form says it is unavailable and offers the visitor's text as an email instead.
+
+## Change the content
+
+| To change | Edit |
+| --- | --- |
+| Projects and case studies | `src/data/projects.ts` |
+| Skills | `src/data/stack.ts` |
+| Bubbles in the GitHub section | Nothing: they are read from each project's repository. `src/data/repo-trees.json` is the saved copy used when GitHub is down |
+| Headline, showcase, education, links, résumés | `src/data/site.ts` |
+| Certificate images | `public/images/certificates/`, listed in `src/data/site.ts` |
+| Site symbol | `src/components/ui/Mark.tsx`, with matching `icon.svg`, `apple-icon.png` and `favicon.ico` in `src/app/` |
+| Résumé PDFs | Replace the files in `public/`, keeping the names. Refresh the previews in `public/images/` too |
+
+Every claim should point to something in a public repository. Give each project at least one entry under `limits`.
+
+## Built with
+
+Next.js (App Router), React, TypeScript, plain CSS and Nodemailer. No animation or component library.
