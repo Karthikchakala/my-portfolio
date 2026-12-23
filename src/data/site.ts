@@ -78,9 +78,9 @@ export const domains: { plate: "systems" | "research"; title: string; lead: stri
 export const record = {
   /** `at` is a point on the curve in Education.tsx; `side` is where the words go, clear of the line. */
   stages: [
-    { stage: "Foundations", title: "Secondary Education", where: "Chaitanya Academy", focus: "Mathematics & Science fundamentals", score: "96.8%", when: "2021" },
-    { stage: "Specialization", title: "Intermediate (MPC)", where: "Amaravathi College", focus: "Advanced Physics & Mathematics", score: "97.4 Percentile (JEE)", when: "2023" },
-    { stage: "Engineering", title: "B.Tech in CSE", where: "IIIT Kurnool", focus: "Data Structures, Backend Systems, DBMS", score: "8.4 CGPA", when: "2023 – 2027" },
+    { stage: "Foundations", title: "Secondary Education", where: "Chaitanya Academy", focus: "Mathematics & Science fundamentals", score: "96.8%", when: "2021", at: [170, 350], side: "below" },
+    { stage: "Specialization", title: "Intermediate (MPC)", where: "Amaravathi College", focus: "Advanced Physics & Mathematics", score: "97.4 Percentile (JEE)", when: "2023", at: [500, 235], side: "above" },
+    { stage: "Engineering", title: "B.Tech in CSE", where: "IIIT Kurnool", focus: "Data Structures, Backend Systems, DBMS", score: "8.4 CGPA", when: "2023 – 2027", at: [850, 330], side: "below" },
   ] as const,
   coursework: ["Data Structures and Algorithms", "Operating Systems", "Database Management Systems", "Computer Networks", "Object-Oriented Programming"],
   /** Exported from the original PDFs. `grade` is what the certificate itself says. */

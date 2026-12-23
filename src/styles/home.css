@@ -280,31 +280,46 @@
 .campus > * { position: relative; }
 .campus-head { display: grid; justify-items: center; gap: 14px; text-align: center; }
 .tag { padding: 7px 18px; border-radius: 99px; font-size: 16px; font-weight: 500; line-height: 1.3; color: #17306b; background: rgb(255 255 255 / 0.6); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8); }
-/* Three navy cards over a honeycomb that lights up around the pointer (ui/Hive.tsx). */
-.stages { display: grid; gap: 20px; }
-@media (min-width: 1000px) { .stages { grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 2.4vw, 36px); } }
-.hive { --mx: 50%; --my: 20%; --rx: 0deg; --ry: 0deg; position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 84px; height: 100%; min-height: 420px; padding: 32px; border-radius: 28px; color: #fff; background: linear-gradient(160deg, #0f173a, #14295a); box-shadow: 0 20px 44px -18px rgb(15 23 58 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.08); transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 350ms var(--ease); }
-.hive canvas { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
-/* A soft light under the pointer, then a shade that keeps the words clear. */
-.hive::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgb(15 23 58 / 0.05), rgb(15 23 58 / 0.3) 36%, rgb(15 23 58 / 0.9) 62%, rgb(15 23 58 / 0.96)), radial-gradient(360px at var(--mx) var(--my), rgb(187 226 255 / 0.18), transparent 70%); }
-/* The edge catches the same light. */
-.hive::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: radial-gradient(280px at var(--mx) var(--my), #bbe2ff, rgb(187 226 255 / 0.14) 72%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; opacity: 0.45; transition: opacity 300ms; }
-.hive:hover::after { opacity: 1; }
-.hive path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.hive-badge { position: relative; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 20px; color: #e6f2ff; background: rgb(15 23 58 / 0.78); box-shadow: inset 0 0 0 1.5px rgb(150 196 240 / 0.5), 0 12px 28px -8px rgb(15 23 58 / 0.5); transition: box-shadow 250ms, transform 350ms var(--ease); }
-.hive-badge::after { content: ""; position: absolute; inset: -5px; border-radius: 24px; border: 1px dashed rgb(150 196 240 / 0.35); }
-.hive-badge svg { width: 32px; height: 32px; }
-.hive:hover .hive-badge { transform: translateY(-3px); box-shadow: inset 0 0 0 1.5px #bbe2ff, 0 16px 30px -8px rgb(15 23 58 / 0.6); }
-.hive-mark { position: absolute; z-index: -1; right: 22px; top: 28px; color: rgb(190 212 255 / 0.17); transform: translate(calc(var(--ry) * 1.4), 0); transition: color 350ms; }
-.hive-mark svg { width: 138px; height: 138px; }
-.hive:hover .hive-mark { color: rgb(190 212 255 / 0.27); }
-.hive-text { display: grid; gap: 4px; }
-.stage { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 15px; font-weight: 500; color: #a9cdf5; }
-.stage span { color: #fff; font-variant-numeric: tabular-nums; }
-.stages h3 { font-size: clamp(23px, 1.8vw, 29px); }
-.where { color: #dbe5f7; }
-.focus { font-size: 16px; color: #b7c6e2; }
-.score { margin-top: 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: #fff; }
+.journey { container-type: inline-size; }
+/* The faint word behind the path. */
+.journey::before { content: "EDUCATION"; content: "EDUCATION" / ""; position: absolute; left: 50%; top: -26px; font-size: 16.5cqw; font-weight: 700; line-height: 1; letter-spacing: 0.01em; white-space: nowrap; color: rgb(23 62 140 / 0.075); transform: translateX(-50%); }
+.journey ol { position: relative; display: grid; gap: 44px; padding: 14vw 0 0 44px; }
+.journey ol::before { content: ""; position: absolute; left: 10px; top: calc(14vw + 14px); bottom: 20px; width: 2px; background: linear-gradient(#5b8fd6, #17306b 45%, #1f5fd0 75%, transparent); transform-origin: 50% 0; }
+.journey li { position: relative; }
+.journey li i { position: absolute; left: -44px; top: 4px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #1f5fd0; background: #f4faff; box-shadow: 0 0 18px 2px rgb(31 95 208 / 0.4); }
+.journey li > div { display: grid; gap: 3px; margin-top: 12px; }
+.stage { width: fit-content; padding: 6px 15px; border-radius: 99px; font-size: 14px; font-weight: 650; line-height: 18px; letter-spacing: 0.02em; text-transform: uppercase; color: #fff; background: #0f1e4a; }
+.journey h3 { font-size: clamp(22px, 1.75vw, 28px); }
+.where { color: #33425f; }
+.focus { font-size: 16px; font-weight: 500; color: #1a4da8; }
+.score { font-size: 17px; font-weight: 600; color: #8c3d10; }
+.when { font-size: 15px; color: #3b4863; }
+.spark { display: none; }
+.journey-line { display: none; }
+@media (min-width: 1000px) {
+  .journey, .journey ol { height: 530px; }
+  .journey ol { display: block; padding: 0; }
+  .journey ol::before { display: none; }
+  /* The travelling light rests while the section is off screen. */
+  .journey-line { display: block; position: absolute; inset: 0; content-visibility: auto; }
+  .journey svg { display: block; width: 100%; height: 100%; }
+  .journey path { fill: none; stroke-width: 2.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .journey li { position: absolute; left: var(--px); width: max-content; display: grid; justify-items: center; text-align: center; }
+  .journey li i { position: static; margin: 12px 0; }
+  .journey li > div { justify-items: center; margin: 0; }
+  /* 53px is the badge, the gap and half the ring, so the ring lands on the curve. */
+  .journey li[data-side="below"] { top: var(--py); transform: translate(-50%, -53px); }
+  .journey li[data-side="above"] { bottom: calc(100% - var(--py)); transform: translate(-50%, 23px); }
+  .journey li[data-side="above"] i { order: 3; }
+  .journey li[data-side="above"] > div { margin-top: 12px; }
+}
+/* The same curve as in Education.tsx, in percentages so that it stretches with the panel. */
+@supports (offset-path: shape(from 0% 0%, line to 1% 1%)) {
+  @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+    .spark { display: block; position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgb(31 95 208 / 0.55), 0 0 16px 5px rgb(31 95 208 / 0.6); will-change: transform; offset-rotate: 0deg; offset-path: shape(from 14.17% 70%, curve to 41.67% 47% with 25% 70% / 30.83% 47%, curve to 70.83% 66% with 52.5% 47% / 59.17% 66%, curve to 94.17% 38% with 82.5% 66% / 84.17% 38%); animation: travel 9s steps(270) infinite both; }
+  }
+}
+html[data-still] .spark { visibility: hidden; }
 .certs-h { font-size: clamp(24px, 2vw, 32px); }
 .certs { display: grid; gap: 14px; margin-top: calc(-1 * clamp(14px, 2vw, 36px)); }
 .courses { margin-inline: auto; text-align: center; max-width: 60em; color: #2f3f5f; }
@@ -332,14 +347,17 @@
 @media (min-width: 1100px) { .certs { grid-template-columns: repeat(4, 1fr); } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    /* The panel opens out to full width, the stages rise in turn, and the certificates are dealt from one pile. */
+    /* The panel opens out to full width, the path draws itself, and the cards are dealt from one pile. */
     .campus { animation: open-out linear both; animation-timeline: view(); animation-range: entry 0% entry min(100%, 70vh); }
-    .stages { view-timeline: --stages; }
-    .stages li { animation: appear linear both; animation-timeline: view(); animation-range: entry 0% entry min(100%, 200px); }
+    .journey { view-timeline: --journey; }
+    .journey-line { animation: unroll linear both; animation-timeline: --journey; animation-range: entry 30% entry 114%; }
+    .journey ol::before { animation: grow linear both; animation-timeline: --journey; animation-range: entry 20% cover 50%; }
+    .journey::before { animation: pass linear both; animation-timeline: --journey; animation-range: cover; }
+    .journey li { animation: appear linear both; animation-timeline: view(); animation-range: entry 0% entry min(100%, 160px); }
     @media (min-width: 1000px) {
-      .stages li { animation-timeline: --stages; animation-range: entry 5% entry 55%; }
-      .stages li:nth-child(2) { animation-range: entry 20% entry 75%; }
-      .stages li:nth-child(3) { animation-range: entry 35% entry 95%; }
+      .journey li { animation-timeline: --journey; animation-range: entry 35% entry 65%; }
+      .journey li:nth-child(2) { animation-range: entry 55% entry 85%; }
+      .journey li:nth-child(3) { animation-range: entry 75% entry 105%; }
     }
     .certs { view-timeline: --certs; }
     .cert { animation: deal linear both; animation-timeline: --certs; animation-range: entry 0% cover 46%; }
@@ -354,6 +372,9 @@
 @keyframes open-out { from { transform: scale(0.86); } }
 @keyframes appear { from { opacity: 0; translate: 0 34px; } }
 @keyframes deal { from { transform: translate(var(--deal, 0), 70px) rotate(var(--turn, -3deg)); } }
+@keyframes unroll { from { clip-path: inset(0 88% 0 0); } to { clip-path: inset(0); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes pass { from { transform: translateX(-44%); } to { transform: translateX(-56%); } }
 
 /* ---------- github: every file is a bubble ---------- */
 .github { position: relative; overflow: clip; }
