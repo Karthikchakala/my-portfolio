@@ -2,30 +2,23 @@
 
 import Rise from "@/components/ui/Rise";
 import Link from "next/link";
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { projects, studies } from "@/data/projects";
-import { CATEGORIES, type Category, type Project } from "@/data/types";
+import { CATEGORIES, type Category } from "@/data/types";
 import { useMoving } from "@/lib/motion";
-import ArchDiagram from "../ui/ArchDiagram";
-import Film from "../ui/Film";
 import MotionToggle from "../ui/MotionToggle";
+import Screen from "../ui/Screen";
 
 type Filter = Category | "All";
 const filters: Filter[] = ["All", ...CATEGORIES];
 const inFilter = (f: Filter) => dated.filter(({ p }) => f === "All" || p.categories.includes(f));
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LONG = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 const TICKS = Array.from({ length: 8 }, (_, i) => i);
 
-/** A project sits on the ruler at the month it was finished. */
-function finished(p: Project) {
-  const [month = "", year = ""] = p.period.split(" ").slice(-2);
-  return new Date(Date.UTC(Number(year), MONTHS.indexOf(month)));
-}
-
+/** A project sits on the ruler at its last commit on GitHub. */
 const dated = projects
-  .map((p) => ({ p, at: finished(p) }))
+  .map((p) => ({ p, at: new Date(p.lastCommit) }))
   .sort((a, b) => b.at.getTime() - a.at.getTime());
 
 export default function Work() {
@@ -63,19 +56,64 @@ export default function Work() {
   );
 }
 
-/** A ruler of dates above a row of slides. The scroll position of the row decides which date is lit. */
+/** Rests on each project, then glides to the next. */
+function settle(at: number) {
+  const whole = Math.floor(at);
+  const t = Math.min(1, Math.max(0, (at - whole - 0.2) / 0.6));
+  return whole + t * t * (3 - 2 * t);
+}
+
+/**
+ * A ruler of dates above a row of slides. The section holds still while the page
+ * scrolls, and the row moves sideways until every project has passed. Without
+ * motion, or on very short screens, the row is swiped by hand instead (see `.era-track`).
+ */
 function Era({ list }: { list: typeof dated }) {
   const [at, setAt] = useState(0);
+  const track = useRef<HTMLDivElement>(null);
+  const pin = useRef<HTMLDivElement>(null);
   const slides = useRef<HTMLUListElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const moving = useMoving();
+  const last = list.length - 1;
+
+  /** How far the page scrolls while the section is held, or 0 when it is not. */
+  const room = () => {
+    const held = pin.current && getComputedStyle(pin.current).position === "sticky";
+    return held ? Math.max(0, track.current!.offsetHeight - pin.current!.offsetHeight) : 0;
+  };
+
+  useEffect(() => {
+    const update = () => {
+      const row = slides.current;
+      const span = room();
+      if (!row || !track.current || !span) return;
+      const done = Math.min(1, Math.max(0, -track.current.getBoundingClientRect().top / span));
+      const place = settle(done * last);
+      row.scrollLeft = place * row.clientWidth;
+      setAt(Math.round(place));
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [last, moving]);
 
   const go = (i: number) => {
+    const to = Math.min(last, Math.max(0, i));
     const row = slides.current;
-    row?.scrollTo({ left: i * row.clientWidth, behavior: moving ? "smooth" : "auto" });
+    const span = room();
+    const behavior = moving ? "smooth" : "auto";
+    if (span) window.scrollTo({ top: track.current!.getBoundingClientRect().top + window.scrollY + (to / last) * span, behavior });
+    else row?.scrollTo({ left: to * row.clientWidth, behavior });
   };
 
   return (
-    <div className="era-body" style={{ "--glow": `${((at + 0.5) / list.length) * 100}%` } as CSSProperties}>
+    <div className="era-track" ref={track} style={{ "--steps": last } as CSSProperties}>
+    <div className="era-body" ref={pin} style={{ "--glow": `${((at + 0.5) / list.length) * 100}%` } as CSSProperties}>
       <p className="sr-only" role="status">{list.length} projects, showing {list[at]?.p.name}</p>
       <div className="ruler">
         <button type="button" className="ruler-move" aria-label="Previous project" disabled={at === 0} onClick={() => go(at - 1)}><Arrow flip /></button>
@@ -93,15 +131,26 @@ function Era({ list }: { list: typeof dated }) {
         <button type="button" className="ruler-move" aria-label="Next project" disabled={at === list.length - 1} onClick={() => go(at + 1)}><Arrow /></button>
       </div>
 
-      <ul className="slides" ref={slides} aria-label="Projects, newest first" onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+      <ul
+        className="slides"
+        ref={slides}
+        aria-label="Projects, newest first"
+        onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+        onWheel={(e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && room()) window.scrollBy({ top: e.deltaX, behavior: "instant" }); }}
+        onTouchStart={(e) => { const t = e.touches[0]!; touch.current = { x: t.clientX, y: t.clientY }; }}
+        onTouchEnd={(e) => {
+          const from = touch.current;
+          const t = e.changedTouches[0]!;
+          touch.current = null;
+          if (!from || !room()) return;
+          const dx = t.clientX - from.x;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(t.clientY - from.y)) go(at + (dx < 0 ? 1 : -1));
+        }}
+      >
         {list.map(({ p, at: date }, i) => (
-          <li key={p.slug} className="slide" data-on={i === at || undefined}>
+          <li key={p.slug} className="slide" data-on={i === at || undefined} onFocus={(e) => { if (e.target.matches(":focus-visible")) go(i); }}>
             <Link href={`/work/${p.slug}`} className="slide-media" tabIndex={-1} aria-hidden>
-              {p.film ? (
-                <Film film={p.film} sizes="(max-width: 899px) 92vw, 54vw" active={i === at} />
-              ) : (
-                <div className="screen-arch"><ArchDiagram arch={p.arch} fixed live={i === at} label={`Architecture of ${p.name}`} /></div>
-              )}
+              <Screen project={p} sizes="(max-width: 899px) 92vw, 54vw" active={i === at} />
             </Link>
             <div className="slide-text">
               <h3><span>{LONG.format(date)}:</span> {p.name}</h3>
@@ -115,6 +164,7 @@ function Era({ list }: { list: typeof dated }) {
           </li>
         ))}
       </ul>
+    </div>
     </div>
   );
 }

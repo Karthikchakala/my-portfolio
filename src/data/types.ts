@@ -42,7 +42,7 @@ export interface Shot {
 
 /** Footage shown on the home page and at the top of a case study. */
 export type Film =
-  | { kind: "stills"; frames: Shot[]; /** Crop both sides equally, for interfaces with empty margins. */ centred?: boolean; /** Never crop on the laptop, for interfaces that fill their width. */ whole?: boolean }
+  | { kind: "stills"; frames: Shot[]; /** Crop both sides equally, for interfaces with empty margins. */ centred?: boolean; /** Never crop on the laptop, for interfaces that fill their width. */ whole?: boolean; /** On the home page, the architecture diagram plays first. */ withArch?: boolean }
   | { kind: "video"; sources: { src: string; type: string }[]; poster: string; width: number; height: number; alt: string; caption: string };
 
 export interface BarFigure {
@@ -88,6 +88,8 @@ export interface Project {
   categories: Category[];
   status: "Completed" | "Academic project" | "Research";
   period: string;
+  /** Date of the last commit on GitHub. Places the project on the timeline. */
+  lastCommit: string;
   role: string;
   summary: string;
   problem: string;

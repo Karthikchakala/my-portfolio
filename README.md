@@ -40,6 +40,7 @@ Without the email variables the form says it is unavailable and offers the visit
 | Skills | `src/data/stack.ts` |
 | Bubbles in the GitHub section | Nothing: they are read from each project's repository. `src/data/repo-trees.json` is the saved copy used when GitHub is down |
 | Headline, showcase, education, links, résumés | `src/data/site.ts` |
+| Timeline order | `lastCommit` on each project in `src/data/projects.ts`, taken from its GitHub repository |
 | Certificate images | `public/images/certificates/`, listed in `src/data/site.ts` |
 | Site symbol | `src/components/ui/Mark.tsx`, with matching `icon.svg`, `apple-icon.png` and `favicon.ico` in `src/app/` |
 | Résumé PDFs | Replace the files in `public/`, keeping the names. Refresh the previews in `public/images/` too |

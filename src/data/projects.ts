@@ -15,6 +15,7 @@ export const projects: Project[] = [
     categories: ["AI / ML", "Backend"],
     status: "Completed",
     period: "Dec 2026",
+    lastCommit: "2026-12-22",
     role: "Solo, built to an assignment brief",
     summary:
       "An agent that answers policy questions with citations, looks up live employee records and opens tickets, by text or voice, without ever being handed raw database access.",
@@ -131,6 +132,7 @@ export const projects: Project[] = [
     categories: ["Full-Stack", "Backend", "Cloud / DevOps"],
     status: "Academic project",
     period: "Sep – Oct 2026",
+    lastCommit: "2026-10-06",
     role: "Two-person lab project",
     summary:
       "A private Google Drive on your own hardware: chunked uploads, file versions, share links and background processing, with the monitoring and recovery tooling to keep it running.",
@@ -228,6 +230,7 @@ export const projects: Project[] = [
     categories: ["Full-Stack", "Backend", "Cloud / DevOps"],
     status: "Academic project",
     period: "Aug – Sep 2026",
+    lastCommit: "2026-09-03",
     role: "Two-person course project",
     summary:
       "Student, faculty and admin portals running on managed AWS services, with identity, storage and background work handed to the platform instead of rebuilt by hand.",
@@ -314,7 +317,8 @@ export const projects: Project[] = [
     plate: "research",
     categories: ["Research", "AI / ML"],
     status: "Research",
-    period: "Sep – Dec 2026",
+    period: "Since Sep 2026",
+    lastCommit: "2026-09-22",
     role: "Three-person research project, faculty-guided",
     summary:
       "An inductive dual-hypergraph neural network that predicts which microRNAs are linked to which diseases, tested on the case that matters: molecules and diseases it has never seen.",
@@ -423,6 +427,16 @@ export const projects: Project[] = [
       "The later-links test uses today's databases filtered by date, not copies saved in 2019.",
       "Predicted links are candidates for the lab, not findings.",
     ],
+    film: {
+      kind: "stills",
+      withArch: true,
+      centred: true,
+      frames: [
+        { src: "/images/work/mirna-1.webp", width: 1600, height: 970, alt: "Drawing of the human microRNA miR-21 folded back on itself as a hairpin, with its active strand highlighted.", caption: "miR-21, drawn from its miRBase sequence. The fold is calculated, not measured." },
+        { src: "/images/work/mirna-2.webp", width: 1600, height: 970, alt: "Network joining microRNAs to the cancers they have been linked to.", caption: "Recorded links between well-studied microRNAs and eight cancers, from HMDD v2.0." },
+        { src: "/images/work/mirna-3.webp", width: 1600, height: 970, alt: "Grid of microRNAs against diseases, where lit squares are recorded links and dark squares are untested pairs.", caption: "Lit squares are recorded links in HMDD v2.0. The dark ones have no recorded link, which does not mean there is none." },
+      ],
+    },
     repo: gh("miRNA-disease-association-prediction"),
     deployment: "Research code. The public repository has the first version.",
     related: ["virtualization-lab", "deskline"],
@@ -435,6 +449,7 @@ export const projects: Project[] = [
     categories: ["Research", "Cloud / DevOps"],
     status: "Academic project",
     period: "Sep 2026",
+    lastCommit: "2026-09-17",
     role: "Two-person lab project",
     summary:
       "A benchmarking suite that runs identical workloads on bare metal, two hypervisors and containers, and keeps the raw evidence behind every number it shows.",
@@ -550,7 +565,8 @@ export const projects: Project[] = [
     plate: "both",
     categories: ["Full-Stack", "Backend", "Real-Time", "AI / ML"],
     status: "Completed",
-    period: "Dec 2025 – Apr 2026",
+    period: "Jan – Apr 2026",
+    lastCommit: "2026-04-16",
     role: "Team of three",
     summary:
       "A marketplace that connects farmers with buyers inside their delivery radius, with subscriptions, live chat, expert calls and an assistant that answers from farming documents.",
@@ -632,7 +648,8 @@ export const projects: Project[] = [
     plate: "systems",
     categories: ["Full-Stack", "Backend", "Real-Time"],
     status: "Completed",
-    period: "Jul 2025 – Feb 2026",
+    period: "Oct 2025 – Feb 2026",
+    lastCommit: "2026-02-12",
     role: "Project lead, team of four",
     summary:
       "Appointments, records, billing, pharmacy and lab work in one system, with a separate view for each of the people who keep a hospital running.",
@@ -706,6 +723,7 @@ export const projects: Project[] = [
     categories: ["Full-Stack", "Backend"],
     status: "Completed",
     period: "Oct 2025",
+    lastCommit: "2025-10-25",
     role: "Solo",
     summary:
       "An early full-stack build: courses, lessons, payments and progress tracking on Express and SQLite. Small enough to read in one sitting.",

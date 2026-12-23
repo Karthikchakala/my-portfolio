@@ -144,6 +144,25 @@
   .ruler li button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .ruler .ticks i:nth-child(even) { visibility: hidden; }
 }
+/* The section holds still while the page scrolls through the projects. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+  html:not([data-still]) .era-track { height: calc(100svh + var(--steps) * 62svh); }
+  html:not([data-still]) .era-body { position: sticky; top: 0; height: 100svh; padding-top: var(--head); display: grid; grid-template-rows: auto auto; align-content: center; }
+  html:not([data-still]) .ruler { margin-block: 0; }
+  html:not([data-still]) .slides { overflow-x: hidden; scroll-snap-type: none; }
+  html:not([data-still]) .slide { padding-bottom: 24px; }
+  html:not([data-still]) .slide-media { width: 100%; max-width: calc((100svh - 310px) * 1.54); justify-self: center; }
+  @media (max-width: 899px) { html:not([data-still]) .slide-media { max-width: calc((100svh - 500px) * 1.54); min-width: 60%; } }
+  @media (max-width: 699px) {
+    html:not([data-still]) .slide { padding: 34px var(--gutter) 12px; gap: 16px; }
+    html:not([data-still]) .slide-media { max-width: calc((100svh - 470px) * 1.54); min-width: 48%; }
+    html:not([data-still]) .slide-text { gap: 10px; font-size: 16px; line-height: 1.45; }
+    html:not([data-still]) .slide h3 { font-size: 23px; }
+    html:not([data-still]) .slide-links { margin-top: 0; }
+  }
+  @media (max-width: 340px) { html:not([data-still]) .slide-media { min-width: 0; max-width: 178px; } .ruler time { font-size: 10.5px; } }
+  @media (max-width: 699px) and (max-height: 719px) { html:not([data-still]) .slide-result { display: none; } }
+}
 @media (prefers-reduced-motion: reduce) { .slide-text { opacity: 1; } .slide .slide-media { transform: none !important; } }
 .era .studies .motion-toggle { justify-self: start; }
 .studies { position: relative; margin: clamp(40px, 5vw, 76px) var(--gutter) 0; padding-top: 28px; border-top: 1px solid var(--line); display: grid; gap: 28px clamp(28px, 4vw, 64px); }

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Film as FilmData } from "@/data/types";
 import { useMoving } from "@/lib/motion";
 
@@ -15,10 +15,12 @@ interface Props {
   eager?: boolean;
   /** False while another film is in front of this one. */
   active?: boolean;
+  /** Something to show before the first still. */
+  intro?: ReactNode;
 }
 
 /** Real footage of a project: a recording, or screens that drift and dissolve. */
-export default function Film({ film, sizes, controls, eager, active = true }: Props) {
+export default function Film({ film, sizes, controls, eager, active = true, intro }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false);
@@ -26,7 +28,8 @@ export default function Film({ film, sizes, controls, eager, active = true }: Pr
   const [held, setHeld] = useState(false);
   const moving = useMoving();
   const frames = film.kind === "stills" ? film.frames : undefined;
-  const count = frames?.length ?? 0;
+  const lead = intro ? 1 : 0;
+  const count = (frames?.length ?? 0) + lead;
   const run = visible && moving && active;
 
   useEffect(() => {
@@ -55,18 +58,21 @@ export default function Film({ film, sizes, controls, eager, active = true }: Pr
             {film.sources.map((s) => <source key={s.src} src={s.src} type={s.type} />)}
           </video>
         ) : (
-          film.frames.map((f, i) => (
+          <>
+          {intro && <div className="film-intro" data-on={at === 0 || undefined} aria-hidden={at !== 0}>{intro}</div>}
+          {film.frames.map((f, n) => { const i = n + lead; return (
             <Image key={f.src} src={f.src} width={f.width} height={f.height} alt={i === at ? f.alt : ""} aria-hidden={i !== at} sizes={sizes} quality={90} preload={eager && i === 0} data-on={i === at || undefined} data-tall={f.height > f.width || undefined} />
-          ))
+          ); })}
+          </>
         )}
       </div>
       {controls && (
         <div className="film-foot">
-          <p className="small">{film.kind === "video" ? film.caption : film.frames[at]!.caption}</p>
+          <p className="small">{film.kind === "video" ? film.caption : film.frames[at - lead]?.caption}</p>
           {frames && (
             <div className="film-dots" role="group" aria-label="Choose a screen">
               {frames.map((f, i) => (
-                <button key={f.src} type="button" aria-label={f.caption} aria-pressed={i === at} onClick={() => { setAt(i); setHeld(true); }} />
+                <button key={f.src} type="button" aria-label={f.caption} aria-pressed={i + lead === at} onClick={() => { setAt(i + lead); setHeld(true); }} />
               ))}
             </div>
           )}

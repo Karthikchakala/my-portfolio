@@ -5,20 +5,15 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { projectBySlug } from "@/data/projects";
 import { showcase } from "@/data/site";
-import type { Project } from "@/data/types";
-import ArchDiagram from "../ui/ArchDiagram";
-import Film from "../ui/Film";
 import Laptop from "../ui/Laptop";
+import Screen from "../ui/Screen";
 
 const items = showcase.flatMap(({ slug, ...rest }) => {
   const project = projectBySlug(slug);
   return project ? [{ project, ...rest }] : [];
 });
 
-function Screen({ project, active = true }: { project: Project; active?: boolean }) {
-  if (project.film) return <Film film={project.film} sizes="(max-width: 999px) 92vw, 62vw" active={active} />;
-  return <div className="screen-arch"><ArchDiagram arch={project.arch} fixed live={active} label={`Architecture of ${project.name}`} /></div>;
-}
+const SIZES = "(max-width: 999px) 92vw, 62vw";
 
 /** One laptop stays put while each project's words scroll past it. */
 export default function Showcase() {
@@ -47,7 +42,7 @@ export default function Showcase() {
           <Laptop>
             {items.map(({ project }, i) => (
               <div key={project.slug} className="show-layer" data-on={i === at || undefined} aria-hidden={i !== at}>
-                <Screen project={project} active={i === at} />
+                <Screen project={project} sizes={SIZES} active={i === at} />
               </div>
             ))}
           </Laptop>
@@ -55,11 +50,11 @@ export default function Showcase() {
         <div className="show-list" ref={list}>
           {items.map(({ project, claim, facts }, i) => (
             <article key={project.slug} data-index={i}>
-              <div className="show-inline"><Laptop><Screen project={project} /></Laptop></div>
+              <div className="show-inline"><Laptop><Screen project={project} sizes={SIZES} /></Laptop></div>
               <div className="show-left">
                 <p className="over">{project.name}</p>
                 <h3>{claim}</h3>
-                <p>{project.kicker}, {project.period}</p>
+                <p>{project.kicker}, {project.period.replace("Since", "since")}</p>
                 <Link className="btn quiet" href={`/work/${project.slug}`}>Read the case study<span className="sr-only">: {project.name}</span></Link>
               </div>
               <dl className="show-right">
